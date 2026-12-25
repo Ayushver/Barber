@@ -1,95 +1,18 @@
 'use client';
-
-import { useCallback, useEffect, useState } from 'react';
-import QRCode from 'qrcode';
-import { readQueue, updateToken, DEMO_SERVICES, readServiceTimes, saveServiceTime, type DemoToken } from '@/lib/demo';
-
-const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://barber-peach-five.vercel.app').trim().replace(/\/+$/, '');
-const DEMO_PIN = '1234';
-
-export default function Admin() {
-  const [auth, setAuth] = useState(false);
-  const [pin, setPin] = useState('');
-  const [q, setQ] = useState<DemoToken[]>([]);
-  const [err, setErr] = useState('');
-  const [qrImage, setQrImage] = useState('');
-  const [times, setTimes] = useState<Record<string, number>>({});
-
-  const load = useCallback(() => setQ(readQueue()), []);
-  useEffect(() => {
-    try { setAuth(sessionStorage.getItem('barber-demo-admin') === 'yes'); } catch {}
-    load();
-    setTimes(readServiceTimes());
-    const timer = window.setInterval(load, 1500);
-    const onStorage = () => { load(); setTimes(readServiceTimes()); };
-    window.addEventListener('storage', onStorage);
-    return () => { window.clearInterval(timer); window.removeEventListener('storage', onStorage); };
-  }, [load]);
-
-  useEffect(() => {
-    let alive = true;
-    QRCode.toDataURL(site, { width: 700, margin: 3, errorCorrectionLevel: 'H' })
-      .then(url => { if (alive) setQrImage(url); })
-      .catch(() => { if (alive) setErr('Could not create the QR preview.'); });
-    return () => { alive = false; };
-  }, []);
-
-  function login(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (pin !== DEMO_PIN) { setErr('Incorrect practice PIN. Try 1234.'); return; }
-    sessionStorage.setItem('barber-demo-admin', 'yes');
-    setAuth(true);
-    setErr('');
-  }
-  async function download(type: 'png' | 'svg') {
-    try {
-      const href = type === 'png'
-        ? await QRCode.toDataURL(site, { width: 2400, margin: 4, errorCorrectionLevel: 'H' })
-        : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(await QRCode.toString(site, { type: 'svg', margin: 4, errorCorrectionLevel: 'H' }));
-      const link = document.createElement('a'); link.href = href; link.download = `barber-practice-qr.${type}`; link.click();
-    } catch { setErr('Could not download the QR code.'); }
-  }
-  function act(action: string, id = '') {
-    if (['skip', 'cancel'].includes(action) && !confirm(`Do you want to ${action} this practice token?`)) return;
-    updateToken(id, action); load(); setErr('');
-  }
-  function changeTime(id: string, value: string) {
-    const minutes = Number(value);
-    setTimes(current => ({ ...current, [id]: minutes }));
-    if (Number.isInteger(minutes) && minutes >= 1 && minutes <= 240) saveServiceTime(id, minutes);
-  }
-  const cur = q.find(t => t.status === 'called' || t.status === 'serving');
-  const waiting = q.filter(t => t.status === 'waiting');
-  const count = (status: string) => q.filter(t => t.status === status).length;
-
-  return <main>
-    <p style={{ display: 'inline-block', padding: '5px 10px', borderRadius: 20, background: '#fff3cd', color: '#765500', fontSize: 12, fontWeight: 700 }}>PRACTICE MODE · NOT FOR REAL CUSTOMERS</p>
-    <h1>Barber Admin</h1>
-    {!auth ? <>
-      <p>Enter the practice PIN to manage the demo queue.</p>
-      <form onSubmit={login}><input value={pin} onChange={e => setPin(e.target.value)} type="password" inputMode="numeric" placeholder="Practice PIN" required /><button>Open admin panel</button></form>
-      <p style={{ fontSize: 13 }}>Practice PIN: <b>1234</b></p>
-    </> : <>
-      <h2>Today’s practice queue</h2>
-      <div className="ticket">{cur ? `${cur.name}, ${cur.service} (${cur.status})` : 'Chair is free'}<div className="big">{cur?.no ? `#${cur.no}` : '–'}</div>Next: {waiting[0] ? `#${waiting[0].no}` : 'none'}</div>
-      <button disabled={!!cur || !waiting.length} onClick={() => act('next')}>Next customer</button>
-      {cur && <div className="btns">{cur.status === 'called' ? <><button onClick={() => act('start', cur.id)}>Start service</button><button className="alt" onClick={() => act('recall', cur.id)}>Recall</button><button className="alt" onClick={() => act('skip', cur.id)}>Skip</button></> : <button onClick={() => act('complete', cur.id)}>Complete service</button>}<button className="alt" onClick={() => act('cancel', cur.id)}>Cancel</button></div>}
-      <p>Waiting {waiting.length}, completed {count('done')}, cancelled {count('cancelled')}. About {waiting.reduce((n, t) => n + t.minutes, 0)} minutes waiting.</p>
-      {waiting.map(t => <div className="row" key={t.id}>#{t.no} {t.name}, {t.service}, <a href={`tel:${t.phone}`} style={{ color: 'inherit' }}>{t.phone}</a><div className="btns"><button className="alt" onClick={() => act('skip', t.id)}>Skip</button><button className="alt" onClick={() => act('cancel', t.id)}>Cancel</button></div></div>)}
-      <section style={{ marginTop: 24, padding: 16, border: '1px solid #b9954b', borderRadius: 10 }}>
-        <h2>Service time settings</h2>
-        <p>हर सर्विस में लगने वाला समय मिनट में सेट करें। ग्राहक का अनुमानित समय इसी के आधार पर निकलेगा।</p>
-        {DEMO_SERVICES.map(service => <label key={service.id} style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '12px 0' }}>{service.name}<input aria-label={`${service.name} minutes`} type="number" min="1" max="240" value={times[service.id] ?? service.minutes} onChange={e => changeTime(service.id, e.target.value)} style={{ width: 90 }} /><span>मिनट</span></label>)}
-        <small>ये सेटिंग इसी ब्राउज़र में सेव होती हैं (डेमो मोड)।</small>
-      </section>
-      <div className="btns">
-        <button className="alt" onClick={() => { if (confirm('Clear all practice bookings from this browser?')) { localStorage.removeItem('barber-demo-queue-v1'); load(); } }}>Clear practice data</button>
-        <button className="alt" onClick={() => { sessionStorage.removeItem('barber-demo-admin'); setAuth(false); setPin(''); }}>Log out</button>
-      </div>
-    </>}
-    <h2>Shop QR code</h2><p>Scan to open the booking website: <a href={site} target="_blank" rel="noreferrer">{site}</a></p>
-    {qrImage ? <img src={qrImage} alt="QR code to open the Barber Queue website" width={280} height={280} style={{ display: 'block', width: 'min(280px, 100%)', height: 'auto', background: '#fff', padding: 12, borderRadius: 8, margin: '12px 0' }} /> : <p>Generating QR code…</p>}
-    <div className="btns"><button onClick={() => download('png')}>Download PNG</button><button onClick={() => download('svg')}>Download SVG</button></div>
-    {err && <p className="err" role="alert">{err}</p>}
-  </main>;
-}
+import {useCallback,useEffect,useState} from 'react';import {getSupabase} from '@/lib/supabase';
+type T={id:string;no:number;name:string;phone:string;service:string;minutes:number;status:string};type S={id:number;name:string;minutes:number};type Q={shop:{is_open:boolean};services:S[];tokens:T[]};
+export default function Admin(){const db=getSupabase();const[email,setEmail]=useState(''),[password,setPassword]=useState(''),[session,setSession]=useState(false),[admin,setAdmin]=useState(false),[q,setQ]=useState<Q|null>(null),[err,setErr]=useState('');
+useEffect(()=>{db.auth.getSession().then(({data})=>setSession(!!data.session));const{data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>setSession(!!s));return()=>subscription.unsubscribe()},[db]);
+useEffect(()=>{if(session)db.rpc('is_barber_admin').then(({data,error})=>{if(error)setErr(error.message);setAdmin(!!data)})},[session,db]);
+const load=useCallback(async()=>{const{data,error}=await db.rpc('admin_queue');if(error)setErr(error.message);else setQ(data as Q)},[db]);
+useEffect(()=>{if(!admin)return;void load();const t=setInterval(()=>void load(),2000);return()=>clearInterval(t)},[admin,load]);
+async function login(e:React.FormEvent){e.preventDefault();const{data,error}=await db.auth.signInWithPassword({email,password});if(error)setErr(error.message);else setSession(!!data.session)}
+async function signup(){const{data,error}=await db.auth.signUp({email,password});if(error)setErr(error.message);else if(data.session){const r=await db.rpc('claim_first_admin');if(r.error)setErr(r.error.message);else{setSession(true);setAdmin(true)}}else setErr('ईमेल verify करें, फिर login करें।')}
+async function act(a:string,id?:string){const{error}=await db.rpc('admin_action',{p_action:a,p_id:id??null});if(error)setErr(error.message);await load()}
+async function shop(){const{error}=await db.rpc('admin_set_shop_open',{p_open:!q?.shop.is_open});if(error)setErr(error.message);await load()}
+async function time(id:number,n:string){const{error}=await db.rpc('admin_update_service',{p_id:id,p_minutes:Number(n)});if(error)setErr(error.message);await load()}
+if(!session)return <main style={{maxWidth:460,margin:'40px auto',padding:20}}><h1>Barber Admin Login</h1><form onSubmit={login}><label>Email</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required style={{display:'block',width:'100%',padding:12,margin:'8px 0'}}/><label>Password</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} style={{display:'block',width:'100%',padding:12,margin:'8px 0'}}/><button>Login</button></form><button className="alt" disabled={!email||password.length<8} onClick={()=>void signup()}>पहला Admin Account बनाएँ</button>{err&&<p className="err">{err}</p>}<p>पहला account ही प्रारंभिक admin बन सकता है।</p></main>;
+if(!admin)return <main style={{padding:24}}><h1>Access restricted</h1><p>यह ईमेल एडमिन सूची में नहीं है।</p><button onClick={()=>void db.auth.signOut()}>Logout</button>{err&&<p className="err">{err}</p>}</main>;
+if(!q)return <main style={{padding:24}}>Loading…</main>;
+const cur=q.tokens.find(t=>['called','serving'].includes(t.status)),waiting=q.tokens.filter(t=>t.status==='waiting');
+return <main style={{maxWidth:760,margin:'24px auto',padding:20}}><h1>Barber Admin</h1><button className="alt" onClick={()=>void db.auth.signOut()}>Logout</button><section className="ticket" style={{textAlign:'left'}}><h2>दुकान की स्थिति: {q.shop.is_open?'खुली':'बंद'}</h2><button onClick={()=>void shop()}>{q.shop.is_open?'दुकान बंद करें':'दुकान खोलें'}</button></section><h2>आज की Queue</h2><section className="ticket" style={{textAlign:'left'}}>{cur?<><b>अभी:</b> #{cur.no} {cur.name} — {cur.service}<div className="btns">{cur.status==='called'?<><button onClick={()=>void act('start',cur.id)}>Start service</button><button onClick={()=>void act('recall',cur.id)}>Recall</button><button onClick={()=>void act('skip',cur.id)}>Skip</button></>:<button onClick={()=>void act('complete',cur.id)}>Complete service</button>}<button onClick={()=>void act('cancel',cur.id)}>Cancel</button></div></>:<p>Chair खाली है।</p>}<button disabled={!!cur||!waiting.length} onClick={()=>void act('next')}>Next customer</button><p>Waiting: {waiting.length} · Completed: {q.tokens.filter(t=>t.status==='done').length}</p></section>{waiting.map(t=><div className="row" key={t.id} style={{padding:12,borderBottom:'1px solid #51432c'}}>#{t.no} {t.name} · {t.service} · <a href={'tel:'+t.phone}>{t.phone}</a><div className="btns"><button onClick={()=>void act('skip',t.id)}>Skip</button><button onClick={()=>void act('cancel',t.id)}>Cancel</button></div></div>)}<section style={{marginTop:24,padding:16,border:'1px solid #b9954b',borderRadius:10}}><h2>Service time settings</h2>{q.services.map(s=><label key={s.id} style={{display:'flex',gap:12,margin:'12px 0'}}>{s.name}<input type="number" min="1" max="240" defaultValue={s.minutes} onBlur={e=>void time(s.id,e.target.value)} style={{width:90}}/>मिनट</label>)}</section>{err&&<p className="err">{err}</p>}</main>}
