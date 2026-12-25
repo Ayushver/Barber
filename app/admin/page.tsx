@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { db, dbConfigured } from '@/lib/db';
 
-const site = (process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://barber-peach-five.vercel.app').trim().replace(/\/+$/, '');
 
 export default function Admin() {
   const [auth, setAuth] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
   const [q, setQ] = useState<any[]>([]);
   const [err, setErr] = useState('');
+  const [qrImage, setQrImage] = useState('');
 
   useEffect(() => {
     if (!dbConfigured) {
@@ -73,15 +74,19 @@ export default function Admin() {
     }
   }
 
+  useEffect(() => {
+    let alive = true;
+    QRCode.toDataURL(site, { width: 700, margin: 3, errorCorrectionLevel: 'H' })
+      .then((url) => { if (alive) setQrImage(url); })
+      .catch((e) => { if (alive) setErr(e instanceof Error ? e.message : 'Could not create the QR preview.'); });
+    return () => { alive = false; };
+  }, []);
+
   async function download(type: 'png' | 'svg') {
-    if (!site || !site.startsWith('https://')) {
-      setErr('Set NEXT_PUBLIC_SITE_URL to your live https address in Vercel, then redeploy.');
-      return;
-    }
     try {
       const href = type === 'png'
-        ? await QRCode.toDataURL(site, { width: 2400, margin: 4 })
-        : 'data:image/svg+xml,' + encodeURIComponent(await QRCode.toString(site, { type: 'svg', margin: 4 }));
+        ? await QRCode.toDataURL(site, { width: 2400, margin: 4, errorCorrectionLevel: 'H' })
+        : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(await QRCode.toString(site, { type: 'svg', margin: 4, errorCorrectionLevel: 'H' }));
       const link = document.createElement('a');
       link.href = href;
       link.download = `shop-qr.${type}`;
@@ -140,7 +145,8 @@ export default function Admin() {
         <button className="alt" onClick={() => act('cancel', t.id)}>Cancel</button>
       </div>
     </div>)}
-    <h2>Shop QR code</h2><p>{site || 'Website address not set'}</p>
+    <h2>Shop QR code</h2><p>Scan to open: <a href={site} target="_blank" rel="noreferrer">{site}</a></p>
+    {qrImage ? <img src={qrImage} alt="QR code to open the Barber Queue website" width={280} height={280} style={{ display: 'block', width: 'min(280px, 100%)', height: 'auto', background: '#fff', padding: 12, borderRadius: 8, margin: '12px 0' }} /> : <p>Generating QR code…</p>}
     <div className="btns">
       <button onClick={() => download('png')}>Download PNG</button>
       <button onClick={() => download('svg')}>Download SVG</button>
