@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
       return json({ skipped: true, reason: "Booking is no longer waiting." });
     }
 
-    const phone = String(token.phone ?? "").replace(/\\D/g, "");
+    const phone = String(token.phone ?? "").replace(/\D/g, "");
     if (!/^[6-9][0-9]{9}$/.test(phone)) return json({ error: "Customer phone number is invalid." }, 400);
 
     const { data: statusData } = await db.rpc("public_status", { p_id: tokenId });
