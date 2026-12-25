@@ -1,0 +1,1 @@
+{"name":"smart-barber","private":true,"type":"module","scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"@supabase/supabase-js":"^2.121.0","next":"^16.5.3","qrcode":"^1.5.4","react":"^19.3.1","react-dom":"^19.3.1"},"devDependencies":{"@types/node":"^26.6.12","@types/qrcode":"^1.5.6","@types/react":"^19.3.4","typescript":"^7.1.2"}}

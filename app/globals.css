@@ -1,0 +1,9 @@
+:root{--gold:#d4a84b;--bg:#000;--card:#191612;--ink:#f6efe0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1rem}h1{font-family:Georgia,serif;color:var(--gold);margin:.5rem 0 0}
+input,select,button{width:100%;font:inherit;padding:.8rem;margin:.3rem 0;border-radius:8px;border:1px solid #574a2e;background:var(--card);color:var(--ink)}
+button{background:var(--gold);color:#000;font-weight:700;cursor:pointer}button:disabled{opacity:.4}
+button.alt{background:var(--card);color:var(--gold)}:focus-visible{outline:2px solid #fff}
+.ticket{background:var(--card);border:2px dashed var(--gold);border-radius:12px;text-align:center;padding:1rem;margin:1rem 0}
+.big{font:700 6rem/1.1 Georgia,serif;color:var(--gold)}
+.row{border-bottom:1px solid #333;padding:.6rem 0}.btns{display:flex;gap:.4rem;flex-wrap:wrap}.btns button{width:auto;flex:1}.err{color:#ff8f80}
