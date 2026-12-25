@@ -31,16 +31,16 @@ export function updateToken(id: string, action: string) {
   if (action === 'next') {
     if (!current) {
       const next = queue.find(t => t.status === 'waiting');
-      if (next) queue = queue.map(t => t.id === next.id ? { ...t, status: 'called' } : t);
+      if (next) queue = queue.map(t => t.id === next.id ? { ...t, status: 'called' as DemoStatus } : t);
     }
   } else {
     queue = queue.map(t => {
       if (t.id !== id) return t;
-      if (action === 'start' && t.status === 'called') return { ...t, status: 'serving' };
-      if (action === 'complete' && t.status === 'serving') return { ...t, status: 'done' };
+      if (action === 'start' && t.status === 'called') return { ...t, status: 'serving' as DemoStatus };
+      if (action === 'complete' && t.status === 'serving') return { ...t, status: 'done' as DemoStatus };
       if (action === 'recall' && t.status === 'called') return { ...t, status: 'called' };
-      if (action === 'skip' && ['waiting', 'called'].includes(t.status)) return { ...t, status: 'skipped' };
-      if (action === 'cancel' && ['waiting', 'called'].includes(t.status)) return { ...t, status: 'cancelled' };
+      if (action === 'skip' && ['waiting', 'called'].includes(t.status)) return { ...t, status: 'skipped' as DemoStatus };
+      if (action === 'cancel' && ['waiting', 'called'].includes(t.status)) return { ...t, status: 'cancelled' as DemoStatus };
       return t;
     });
   }
