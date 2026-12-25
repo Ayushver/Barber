@@ -3,7 +3,7 @@ import {useCallback,useEffect,useState} from 'react';import {getSupabase} from '
 type T={id:string;no:number;name:string;phone:string;service:string;minutes:number;status:string};type S={id:number;name:string;minutes:number};type Q={shop:{is_open:boolean};services:S[];tokens:T[]};
 export default function Admin(){const db=getSupabase();const[email,setEmail]=useState(''),[password,setPassword]=useState(''),[session,setSession]=useState(false),[admin,setAdmin]=useState(false),[q,setQ]=useState<Q|null>(null),[err,setErr]=useState('');
 useEffect(()=>{db.auth.getSession().then(({data})=>setSession(!!data.session));const{data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>setSession(!!s));return()=>subscription.unsubscribe()},[db]);
-useEffect(()=>{if(session)(db as any).rpc('is_barber_admin').then(({data,error})=>{if(error)setErr(error.message);setAdmin(!!data)})},[session,db]);
+useEffect(()=>{if(session)(db as any).rpc('is_barber_admin').then((result:any)=>{if(result.error)setErr(result.error.message);setAdmin(!!result.data)})},[session,db]);
 const load=useCallback(async()=>{const{data,error}=await (db as any).rpc('admin_queue');if(error)setErr(error.message);else setQ(data as Q)},[db]);
 useEffect(()=>{if(!admin)return;void load();const t=setInterval(()=>void load(),2000);return()=>clearInterval(t)},[admin,load]);
 async function login(e:React.FormEvent){e.preventDefault();const{data,error}=await db.auth.signInWithPassword({email,password});if(error)setErr(error.message);else setSession(!!data.session)}
