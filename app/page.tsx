@@ -5,7 +5,8 @@ type S={id:number;name:string;minutes:number};type T={id:string;no:number;servic
 const labels:Record<string,string>={waiting:'आपकी बुकिंग कन्फर्म है',called:'आपकी बारी आ गई है! कृपया दुकान पर आएँ',serving:'आपकी सर्विस चल रही है',done:'आपकी सर्विस पूरी हुई',skipped:'टोकन स्किप हुआ',cancelled:'टोकन रद्द',expired:'टोकन की अवधि समाप्त'};
 export default function Page(){const db=getSupabase();const[id,setId]=useState<string|null>(null);const[data,setData]=useState<D|null>(null);const[phone,setPhone]=useState('');const[selected,setSelected]=useState<number[]>([]);const[busy,setBusy]=useState(false);const[err,setErr]=useState('');
 const load=useCallback(async(x:string|null)=>{const r=await (db as any).rpc('public_status',{p_id:x});if(r.error)setErr(r.error.message);else setData(r.data as D)},[db]);
-useEffect(()=>{const x=new URLSearchParams(location.search).get('t');setId(x);void load(x);const t=setInterval(()=>void load(x),2500);return()=>clearInterval(t)},[load]);
+useEffect(()=>{setId(new URLSearchParams(location.search).get('t'))},[]);
+useEffect(()=>{void load(id);const t=setInterval(()=>void load(id),2500);return()=>clearInterval(t)},[id,load]);
 async function book(e:React.FormEvent){e.preventDefault();setBusy(true);setErr('');const r=await (db as any).rpc('book_token',{p_name:'Customer',p_phone:phone,p_service_ids:selected});if(r.error)setErr(r.error.message);else{const x=(r.data as {id:string}).id;history.replaceState(null,'',`/?t=${x}`);setId(x);await load(x)}setBusy(false)}
 if(!data)return <main className="customer-shell"><p>लोड हो रहा है…</p>{err&&<p className="err">{err}</p>}</main>;
 const t=data.token;const active=t&&['waiting','called','serving'].includes(t.status);
