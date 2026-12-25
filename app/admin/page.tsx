@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { readQueue, updateToken, type DemoToken } from '@/lib/demo';
 
-const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://barber-peach-five.vercel.app').trim().replace(/\\/+$/, '');
+const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://barber-peach-five.vercel.app').trim().replace(/\/+$/, '');
 const DEMO_PIN = '1234';
 
 export default function Admin() {
