@@ -58,3 +58,51 @@ footer{text-align:center;color:#8b7652;font:11px Georgia,serif;letter-spacing:2p
 .settings-help{font-size:12px;color:#aaa49a;margin:-5px 0 15px}.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.service-time{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;background:#1e1c18;border:1px solid #4a3e2b;border-radius:12px;color:#f1e4cb;font-size:12px}.service-time div{display:flex;align-items:center;gap:6px}.service-time input{width:65px;background:#111;border:1px solid #6b542e;border-radius:7px;color:#f2cb7b;padding:8px;text-align:center;font:700 13px system-ui}.service-time small{color:#aaa49a;font-size:10px}.admin-error{color:#ffaaa0;background:#3a201d;border:1px solid #78433b;border-radius:10px;padding:11px 14px;font-size:12px}.admin-footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #403728;padding-top:16px;margin-top:30px;color:#8b7652;font-size:9px;letter-spacing:1.4px}.admin-footer span{color:#777168;letter-spacing:0}.admin-loading{text-align:center;padding:90px 10px}.admin-loading .admin-mark{margin:0 auto 15px}.admin-loading h1{color:#f2cb7b;letter-spacing:2px}.admin-loading p{color:#aaa49a}
 @media(max-width:760px){.admin-shell{width:min(100% - 24px,1120px);padding-top:22px}.admin-header{align-items:flex-start}.admin-brand h1{font-size:24px}.admin-mark{width:48px;height:48px;font-size:26px}.admin-live{font-size:9px;padding:7px 9px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-card{padding:14px}.stat-card strong{font-size:29px}.shop-control{align-items:flex-start;padding:17px;flex-direction:column}.shop-control .admin-button{width:100%}.queue-row{flex-wrap:wrap;gap:10px}.queue-customer{min-width:calc(100% - 65px)}.queue-row>.status-pill{margin-left:56px}.queue-actions{width:100%;justify-content:flex-start;margin-left:56px}.service-grid{grid-template-columns:1fr}.admin-footer{flex-direction:column}.current-actions .admin-button{flex:1}}
 @media(max-width:420px){.admin-header{flex-direction:column}.admin-live{align-self:flex-start}.admin-section-heading h2{font-size:20px}.current-card{padding:17px}.queue-row{padding:12px}.queue-actions{margin-left:0}.queue-row>.status-pill{margin-left:0}}
+
+/* Refined premium admin visual layer */
+body:has(.admin-shell){background:radial-gradient(ellipse at 12% 0%,#3a2a173d 0,transparent 38%),radial-gradient(ellipse at 95% 18%,#1c47301c 0,transparent 30%),#10100f}
+.admin-shell{max-width:1180px;padding-top:42px}
+.admin-header{padding:0 2px 24px;border-bottom:1px solid #ffffff12}
+.admin-mark{border-radius:17px;background:linear-gradient(145deg,#3b2d19 0%,#191713 75%);border-color:#b58a49;box-shadow:0 0 0 5px #c59a4a0b,0 12px 30px #0007,inset 0 1px #ffffff18}
+.admin-brand h1{letter-spacing:-.7px;text-shadow:0 3px 24px #d6ad6025}
+.admin-live{box-shadow:inset 0 1px #ffffff0c,0 8px 24px #0003}
+.shop-control{position:relative;overflow:hidden;min-height:112px;padding:25px 28px;border-radius:20px}
+.shop-control:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:115px;top:-145px;background:#ffffff08;pointer-events:none}
+.shop-control h2{font-size:23px;letter-spacing:-.3px}
+.shop-control .admin-button{min-width:145px;padding:13px 20px;border-radius:12px;font-size:13px}
+.admin-stats{gap:16px;margin:20px 0 34px}
+.stat-card{position:relative;overflow:hidden;min-height:122px;padding:20px 21px;border-radius:18px;background:linear-gradient(145deg,#26231e 0%,#1b1a17 78%);border-color:#ffffff12;box-shadow:0 12px 30px #0003,inset 0 1px #ffffff0a}
+.stat-card:after{content:"";position:absolute;right:-24px;top:-30px;width:100px;height:100px;border-radius:50%;background:#d6ad600c;filter:blur(1px)}
+.stat-card span{font-size:11px;letter-spacing:.4px;color:#c2b8a7}
+.stat-card strong{font-size:39px;margin:11px 0 3px}
+.admin-section{margin:34px 0}
+.admin-section-heading{margin-bottom:16px}
+.admin-section-heading h2{font-size:25px;letter-spacing:-.3px}
+.queue-count{background:#c49a4b0c;border-color:#b18a4a55;font-weight:800}
+.current-card{border-radius:21px;padding:26px;background:radial-gradient(ellipse at 100% 0%,#b98d3a12,transparent 42%),linear-gradient(145deg,#29251f,#191815);border-color:#a982453f;box-shadow:0 20px 50px #0005,inset 0 1px #ffffff0a}
+.current-card h3{font-size:30px;letter-spacing:-.4px}
+.current-token{padding:7px 10px;border-radius:7px;background:#d6ad6010;border:1px solid #d6ad602b}
+.admin-button{border-radius:11px;padding:11px 16px;font-size:12px}
+.button-primary,.button-call-next{background:linear-gradient(120deg,#a97930,#e8c477 62%,#f5d99b);box-shadow:0 7px 22px #c69b4a24,inset 0 1px #fff8}
+.button-call-next{border-radius:13px;padding:16px 20px;letter-spacing:.2px}
+.button-danger{box-shadow:0 7px 18px #9e40382b}
+.queue-list{border-radius:17px;border-color:#ffffff15;box-shadow:0 12px 30px #0003}
+.queue-row{padding:16px 18px;transition:background .18s ease}
+.queue-row:hover{background:#ffffff06}
+.queue-token{border-radius:12px;background:linear-gradient(145deg,#3a2d1a,#242018);border-color:#a982454f}
+.queue-customer strong{font-size:14px;letter-spacing:.1px}
+.status-pill{padding:7px 10px;letter-spacing:.65px}
+.service-time{border-radius:14px;background:linear-gradient(145deg,#24211c,#1b1a17);border-color:#ffffff14;padding:17px}
+.service-time input{border-radius:9px}
+.admin-error{border-radius:12px}
+.admin-footer{padding-top:18px;color:#a48a5d}
+@media(max-width:760px){
+ .admin-shell{padding-top:24px}
+ .admin-header{padding-bottom:18px}
+ .shop-control{min-height:0;border-radius:16px}
+ .admin-stats{gap:10px;margin:15px 0 27px}
+ .stat-card{min-height:108px;padding:15px;border-radius:15px}
+ .stat-card strong{font-size:33px}
+ .current-card{padding:19px;border-radius:17px}
+ .admin-section{margin:28px 0}
+}
